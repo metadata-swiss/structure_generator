@@ -2355,7 +2355,7 @@
               mainInfo = `
                             <strong>Type:</strong> ${escapeHtml(String(node.type ?? ""))}<br>
                             <div class="mb-3 mt-3">
-                                <label for="edit-dataset-identifier"
+                                <label for="edit-dataset-identifier" class="form-label small">Identifier:</label>
                                 <input type="text" class="form-control form-control-sm" id="edit-dataset-identifier" value="${escapeHtml(
                                   node.identifier || ""
                                 )}" ${
