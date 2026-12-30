@@ -994,9 +994,9 @@ function updateSelectionStatus() {
     selectionStatus.style.display = 'block';
     
     if (selectedNodes.length === 1) {
-        selectionStatus.innerHTML = `<small><strong>Selected:</strong> ${getNodeTitle(selectedNodes[0])}</small>`;
+        selectionStatus.innerHTML = `<small><strong>Selected:</strong> ${escapeHtml(String(getNodeTitle(selectedNodes[0]) ?? ''))}</small>`;
     } else if (selectedNodes.length === 2) {
-        selectionStatus.innerHTML = `<small><strong>Selected:</strong> ${selectedNodes[0].title} and ${selectedNodes[1].title}</small>`;
+        selectionStatus.innerHTML = `<small><strong>Selected:</strong> ${escapeHtml(String(selectedNodes[0].title ?? ''))} and ${escapeHtml(String(selectedNodes[1].title ?? ''))}</small>`;
     } else {
         selectionStatus.innerHTML = `<small><strong>Selected:</strong> ${selectedNodes.length} nodes</small>`;
     }
