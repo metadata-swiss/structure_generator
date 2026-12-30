@@ -1990,11 +1990,11 @@
             // Add debug data
             debugEl.innerHTML += '<div class="mt-2">Node data:</div>';
             data.nodes.forEach((node) => {
-              debugEl.innerHTML += `<div>${node.id}: ${node.title} (${node.type})</div>`;
+              debugEl.innerHTML += `<div>${escapeHtml(String(node.id ?? ""))}: ${escapeHtml(String(node.title ?? ""))} (${escapeHtml(String(node.type ?? ""))})</div>`;
             });
           })
           .catch((error) => {
-            debugEl.innerHTML = `<div class="text-danger">Error: ${error.message}</div>`;
+            debugEl.innerHTML = `<div class="text-danger">Error: ${escapeHtml(String(error.message ?? ""))}</div>`;
             console.error("Error fetching graph data:", error);
           });
       }
@@ -2094,6 +2094,17 @@
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#039;");
+      }
+
+      function safeUrl(url) {
+        if (!url) return "#";
+        try {
+          const parsed = new URL(String(url), window.location.origin);
+          if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+            return escapeHtml(parsed.href);
+          }
+        } catch (e) {}
+        return "#";
       }
 
       // Validation function for identifier fields
@@ -2298,9 +2309,9 @@
             let i14yLink = "";
             if (node.i14y_id) {
               if (node.type === "concept") {
-                i14yLink = `<strong>I14Y:</strong> <a href="https://www.i14y.admin.ch/de/catalog/concepts/${node.i14y_id}/description" target="_blank" rel="noopener">View full concept description</a><br>`;
+                i14yLink = `<strong>I14Y:</strong> <a href="https://www.i14y.admin.ch/de/catalog/concepts/${encodeURIComponent(String(node.i14y_id))}/description" target="_blank" rel="noopener">View full concept description</a><br>`;
               } else if (node.type === "dataset") {
-                i14yLink = `<strong>I14Y:</strong> <a href="https://www.i14y.admin.ch/de/catalog/datasets/${node.i14y_id}/description" target="_blank" rel="noopener">View full dataset description</a><br>`;
+                i14yLink = `<strong>I14Y:</strong> <a href="https://www.i14y.admin.ch/de/catalog/datasets/${encodeURIComponent(String(node.i14y_id))}/description" target="_blank" rel="noopener">View full dataset description</a><br>`;
               }
             }
 
@@ -2315,7 +2326,7 @@
                 publisher = pub;
               }
               if (publisher) {
-                publisher = `<strong>Publisher:</strong> ${publisher}<br>`;
+                publisher = `<strong>Publisher:</strong> ${escapeHtml(String(publisher))}<br>`;
               } else {
                 publisher = "";
               }
@@ -2330,7 +2341,7 @@
                 i14yDatasetInfo = `
                             <div class="mb-3 mt-2">
                                 <p class="small text-success">✓ Linked to I14Y Dataset</p>
-                                <a href="${node.i14y_dataset_uri}" target="_blank" class="btn btn-sm btn-outline-success w-100 mb-2">
+                                <a href="${safeUrl(node.i14y_dataset_uri)}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success w-100 mb-2">
                                     View on I14Y
                                 </a>
                                 <button class="btn btn-outline-danger btn-sm w-100" onclick="disconnectI14YDataset()">Disconnect Dataset</button>
@@ -2342,7 +2353,7 @@
               const isLinked = !!node.i14y_dataset_uri;
 
               mainInfo = `
-                            <strong>Type:</strong> ${node.type}<br>
+                            <strong>Type:</strong> ${escapeHtml(String(node.type ?? ""))}<br>
                             <div class="mb-3 mt-3">
                                 <label for="edit-dataset-identifier" class="form-label small">Identifier:</label>
                                 <input type="text" class="form-control form-control-sm" id="edit-dataset-identifier" value="${escapeHtml(
@@ -2588,15 +2599,15 @@
                             `;
               } else {
                 classEditableFields = `
-                                <strong>Title:</strong> ${node.title}<br>
-                                <strong>Description:</strong> ${description}<br>
-                                <small class="text-muted">This ${node.type} is linked to I14Y and cannot be edited locally.</small><br>
+                                <strong>Title:</strong> ${escapeHtml(String(node.title ?? ""))}<br>
+                                <strong>Description:</strong> ${escapeHtml(String(description ?? ""))}<br>
+                                <small class="text-muted">This ${escapeHtml(String(node.type ?? ""))} is linked to I14Y and cannot be edited locally.</small><br>
                                 <button class="btn btn-warning btn-sm w-100 mb-2" onclick="confirmConvertToDataset()">Convert to Dataset</button>
                             `;
               }
 
               mainInfo = `
-                            <strong>Type:</strong> ${node.type}<br>
+                            <strong>Type:</strong> ${escapeHtml(String(node.type ?? ""))}<br>
                             ${classEditableFields}
                             ${i14yLink}
                             ${publisher}
@@ -2712,7 +2723,7 @@
                 conceptLinkInfo = `
                                 <div class="mb-3">
                                     <div class="d-grid gap-2">
-                                        <a href="${node.conforms_to_concept_uri}" target="_blank" class="btn btn-outline-success btn-sm">
+                                        <a href="${safeUrl(node.conforms_to_concept_uri)}" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm">
                                             View on I14Y ↗
                                         </a>
                                         <button class="btn btn-outline-danger btn-sm" onclick="unlinkDataElementFromConcept()">
@@ -2849,20 +2860,22 @@
 
               if (!isI14YLinked) {
                 mainInfo = `
-                                <strong>Type:</strong> ${node.type}<br>
+                                <strong>Type:</strong> ${escapeHtml(String(node.type ?? ""))}<br>
                                 <div class="mb-3 mt-3">
                                     <label for="edit-node-title" class="form-label small">Title:</label>
-                                    <input type="text" class="form-control form-control-sm" id="edit-node-title" value="${
-                                      node.title
-                                    }">
+                                    <input type="text" class="form-control form-control-sm" id="edit-node-title" value="${escapeHtml(
+                                      String(node.title ?? "")
+                                    )}">
                                 </div>
                                 <div class="mb-3">
                                     <label for="edit-node-description" class="form-label small">Description:</label>
-                                    <textarea class="form-control form-control-sm" id="edit-node-description" rows="3">${
-                                      getLanguageText(node.description, "de") ||
-                                      getLanguageText(node.description, "en") ||
-                                      ""
-                                    }</textarea>
+                                    <textarea class="form-control form-control-sm" id="edit-node-description" rows="3">${escapeHtml(
+                                      String(
+                                        getLanguageText(node.description, "de") ||
+                                        getLanguageText(node.description, "en") ||
+                                        ""
+                                      )
+                                    )}</textarea>
                                 </div>
                                 <button class="btn btn-concept btn-sm w-100 mb-2" onclick="showLinkToI14YModal()">Link to I14Y Concept</button>
                                 ${i14yLink}
@@ -2872,7 +2885,7 @@
                 // Prepare I14Y concept view link
                 let i14yConceptButtons = "";
                 if (node.i14y_id) {
-                  const conceptViewUrl = `https://www.i14y.admin.ch/de/catalog/concepts/${node.i14y_id}/description`;
+                  const conceptViewUrl = `https://www.i14y.admin.ch/de/catalog/concepts/${encodeURIComponent(String(node.i14y_id))}/description`;
                   i14yConceptButtons = `
                                 <div class="mb-3 mt-2">
                                     <p class="small text-success">✓ Linked to I14Y Concept</p>
@@ -2885,10 +2898,10 @@
                 }
 
                 mainInfo = `
-                                <strong>Type:</strong> ${node.type}<br>
-                                <strong>Title:</strong> ${node.title}<br>
-                                <strong>Description:</strong> ${description}<br>
-                                <small class="text-muted">This ${node.type} is linked to I14Y and cannot be edited locally.</small><br>
+                                <strong>Type:</strong> ${escapeHtml(String(node.type ?? ""))}<br>
+                                <strong>Title:</strong> ${escapeHtml(String(node.title ?? ""))}<br>
+                                <strong>Description:</strong> ${escapeHtml(String(description ?? ""))}<br>
+                                <small class="text-muted">This ${escapeHtml(String(node.type ?? ""))} is linked to I14Y and cannot be edited locally.</small><br>
                                 ${i14yConceptButtons}
                                 ${publisher}
                             `;
@@ -3199,13 +3212,13 @@
                         <strong>Connection:</strong><br>
                         <div class="mb-3">
                             <div class="d-flex justify-content-between align-items-center">
-                                <span class="badge bg-secondary">${fromNode.type}</span>
+                                <span class="badge bg-secondary">${escapeHtml(String(fromNode.type ?? ""))}</span>
                                 <span><i class="bi bi-arrow-right"></i></span>
-                                <span class="badge bg-secondary">${toNode.type}</span>
+                                <span class="badge bg-secondary">${escapeHtml(String(toNode.type ?? ""))}</span>
                             </div>
                             <div class="mt-2">
-                                <strong>From:</strong> ${fromTitle}<br>
-                                <strong>To:</strong> ${toTitle}
+                                <strong>From:</strong> ${escapeHtml(String(fromTitle ?? ""))}<br>
+                                <strong>To:</strong> ${escapeHtml(String(toTitle ?? ""))}
                             </div>
                         </div>
                     `;

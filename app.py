@@ -2870,6 +2870,28 @@ def _load_secret_key():
 app.secret_key = _load_secret_key()
 app.config['SESSION_PERMANENT'] = False
 app.config['SESSION_TYPE'] = 'filesystem'
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+
+
+@app.before_request
+def _block_cross_site_requests():
+    """Reject state-changing requests originating from other sites (CSRF protection)."""
+    if request.method in ('GET', 'HEAD', 'OPTIONS'):
+        return None
+    sec_fetch_site = request.headers.get('Sec-Fetch-Site')
+    if sec_fetch_site and sec_fetch_site not in ('same-origin', 'none'):
+        return jsonify({"error": "Cross-site request rejected"}), 403
+    from urllib.parse import urlparse
+    origin = request.headers.get('Origin')
+    if origin:
+        if urlparse(origin).netloc != request.host:
+            return jsonify({"error": "Cross-site request rejected"}), 403
+        return None
+    referer = request.headers.get('Referer')
+    if referer and urlparse(referer).netloc != request.host:
+        return jsonify({"error": "Cross-site request rejected"}), 403
+    return None
 
 
 @app.route('/health')
@@ -4647,7 +4669,7 @@ def new_project():
     except Exception as e:
         return jsonify({"error": "Failed to create new project"}), 500
 
-@app.route('/new-structure', methods=['GET'])
+@app.route('/new-structure', methods=['POST'])
 def new_structure_page():
     """Create a new structure and redirect to home page"""
     editor = get_user_editor()
