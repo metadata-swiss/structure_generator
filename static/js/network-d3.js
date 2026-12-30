@@ -366,7 +366,7 @@ function loadGraphWithD3() {
         .catch(error => {
             console.error('Error loading graph data:', error);
             if (debugEl) {
-                debugEl.innerHTML += `<div style="color: red;">Error: ${error.message}</div>`;
+                debugEl.innerHTML += `<div style="color: red;">Error: ${escapeHtml(String(error.message ?? ''))}</div>`;
             }
         });
 }

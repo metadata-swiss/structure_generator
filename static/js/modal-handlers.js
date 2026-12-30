@@ -430,15 +430,17 @@ function searchI14Y() {
                     <h5 class="card-title">${escapeHtml(title)}</h5>
                     <h6 class="card-subtitle mb-2 text-muted">${escapeHtml(publisher)}</h6>
                     <p class="card-text small">${escapeHtml(description)}</p>
-                    <button class="btn btn-outline-primary btn-sm" onclick='addI14YConcept(${JSON.stringify(concept)})'>Add Concept</button>
-                    <button class="btn btn-outline-secondary btn-sm" onclick='createDataElementFromConcept(${JSON.stringify(concept)})'>Create Data Element</button>
+                    <button class="btn btn-outline-primary btn-sm" data-action="add-concept">Add Concept</button>
+                    <button class="btn btn-outline-secondary btn-sm" data-action="create-data-element">Create Data Element</button>
                 </div>
             `;
+            conceptCard.querySelector('[data-action="add-concept"]').addEventListener('click', () => addI14YConcept(concept));
+            conceptCard.querySelector('[data-action="create-data-element"]').addEventListener('click', () => createDataElementFromConcept(concept));
             resultsDiv.appendChild(conceptCard);
         });
     })
     .catch(error => {
-        resultsDiv.innerHTML = `<div class="alert alert-danger">Error searching I14Y: ${error.message}</div>`;
+        Error searching I14Y: ${escapeHtml(String(error.message ?? ''))}</div>`;
     });
 }
 
@@ -645,7 +647,7 @@ function submitCreateI14YConcept() {
             setCreateI14YStatus(data.error || 'Failed to create concept.', 'error');
             if (successBox && data.concept_url) {
                 successBox.style.display = 'block';
-                successBox.innerHTML = `<div class="alert alert-warning mb-0"><strong>Concept was created:</strong> <a href="${data.concept_url}" target="_blank">${data.concept_url}</a><br><small>But adding codelist entries failed.</small></div>`;
+                <a href="${safeUrl(data.concept_url)}" target="_blank" rel="noopener">${escapeHtml(String(data.concept_url))}</a>
             }
             return;
         }
@@ -659,7 +661,7 @@ function submitCreateI14YConcept() {
         if (successBox) {
             successBox.style.display = 'block';
             successBox.innerHTML = conceptUrl
-                ? `<div class="alert alert-success mb-0"><strong>Created concept:</strong> <a href="${conceptUrl}" target="_blank">${conceptUrl}</a></div>`
+                <a href="${safeUrl(conceptUrl)}" target="_blank" rel="noopener">${escapeHtml(String(conceptUrl))}</a>
                 : '<div class="alert alert-success mb-0">Concept created successfully.</div>';
         }
     })
@@ -799,15 +801,15 @@ function searchForI14YLink(query = null) {
                            '#';
                 
                 html += `
-                    <a href="#" class="list-group-item list-group-item-action" onclick="selectI14YLinkResult(${index})">
+                    onclick="selectI14YLinkResult(${index})">
                         <div class="d-flex justify-content-between align-items-center">
-                            <h6 class="mb-1">${title}</h6>
-                            <span class="badge bg-primary">${type}</span>
+                            <h6 class="mb-1">${escapeHtml(String(title ?? ''))}</h6>
+                            <span class="badge bg-primary">${escapeHtml(String(type ?? ''))}</span>
                         </div>
-                        <p class="mb-1 small">${description}</p>
+                        <p class="mb-1 small">${escapeHtml(String(description ?? ''))}</p>
                         <div class="d-flex justify-content-between align-items-center mt-1">
-                            <small class="text-muted">${uri}</small>
-                            <span class="badge bg-secondary">${publisher}</span>
+                            <small class="text-muted">${escapeHtml(String(uri ?? ''))}</small>
+                            <span class="badge bg-secondary">${escapeHtml(String(publisher ?? ''))}</span>
                         </div>
                     </a>
                 `;
@@ -817,7 +819,7 @@ function searchForI14YLink(query = null) {
         })
         .catch(error => {
             console.error('Error searching I14Y:', error);
-            resultsDiv.innerHTML = `<p class="text-danger">Error: ${error.message}</p>`;
+            resultsDiv.innerHTML = `<p class="text-danger">Error: ${escapeHtml(String(error.message ?? ''))}</p>`;
         });
 }
 
@@ -1270,7 +1272,7 @@ function saveProject() {
         const status = document.getElementById('selection-status');
         if (status) {
             status.style.display = 'block';
-            status.innerHTML = `<small><strong>Error:</strong> ${error.message}</small>`;
+            status.innerHTML = `<small><strong>Error:</strong> ${escapeHtml(String(error.message ?? ''))}</small>`;
         }
     });
 }
@@ -1329,7 +1331,7 @@ function loadProject(fileInput) {
                 } else {
                     if (status) {
                         status.style.display = 'block';
-                        status.innerHTML = `<small><strong>Error:</strong> ${data.error || 'Unknown error'}</small>`;
+                        status.innerHTML = `<small><strong>Error:</strong> ${escapeHtml(String(data.error || 'Unknown error'))}</small>`;
                     }
                 }
             })
@@ -1338,7 +1340,7 @@ function loadProject(fileInput) {
                 const status = document.getElementById('selection-status');
                 if (status) {
                     status.style.display = 'block';
-                    status.innerHTML = `<small><strong>Error:</strong> ${error.message}</small>`;
+                    status.innerHTML = `<small><strong>Error:</strong> ${escapeHtml(String(error.message ?? ''))}</small>`;
                 }
             });
         } catch (parseError) {
@@ -1410,7 +1412,7 @@ function importTTL(fileInput) {
         } else {
             if (status) {
                 status.style.display = 'block';
-                status.innerHTML = `<small><strong>Error:</strong> ${data.error || 'Unknown error'}</small>`;
+                status.innerHTML = `<small><strong>Error:</strong> ${escapeHtml(String(data.error || 'Unknown error'))}</small>`;
             }
         }
     })
@@ -1419,7 +1421,7 @@ function importTTL(fileInput) {
         const status = document.getElementById('selection-status');
         if (status) {
             status.style.display = 'block';
-            status.innerHTML = `<small><strong>Error importing TTL:</strong> ${error.message}</small>`;
+            status.innerHTML = `<small><strong>Error importing TTL:</strong> ${escapeHtml(String(error.message ?? ''))}</small>`;
         }
         console.error('Error importing TTL:', error);
     });
@@ -1572,15 +1574,15 @@ function searchI14YDatasets(query = null) {
                            '#';
                 
                 html += `
-                    <a href="#" class="list-group-item list-group-item-action" onclick="selectI14YDatasetResult(${index})">
+                    onclick="selectI14YDatasetResult(${index})">
                         <div class="d-flex justify-content-between align-items-center">
-                            <h6 class="mb-1">${title}</h6>
-                            <span class="badge bg-primary">${type}</span>
+                            <h6 class="mb-1">${escapeHtml(String(title ?? ''))}</h6>
+                            <span class="badge bg-primary">${escapeHtml(String(type ?? ''))}</span>
                         </div>
-                        <p class="mb-1 small">${description}</p>
+                        <p class="mb-1 small">${escapeHtml(String(description ?? ''))}</p>
                         <div class="d-flex justify-content-between align-items-center mt-1">
-                            <small class="text-muted">${uri}</small>
-                            <span class="badge bg-secondary">${publisher}</span>
+                            <small class="text-muted">${escapeHtml(String(uri ?? ''))}</small>
+                            <span class="badge bg-secondary">${escapeHtml(String(publisher ?? ''))}</span>
                         </div>
                     </a>
                 `;
@@ -1590,7 +1592,7 @@ function searchI14YDatasets(query = null) {
         })
         .catch(error => {
             console.error('Error searching I14Y datasets:', error);
-            resultsDiv.innerHTML = `<p class="text-danger">Error: ${error.message}</p>`;
+            resultsDiv.innerHTML = `<p class="text-danger">Error: ${escapeHtml(String(error.message ?? ''))}</p>`;
         });
 }
 
