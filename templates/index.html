@@ -1994,7 +1994,7 @@
             });
           })
           .catch((error) => {
-            Error: ${escapeHtml(String(error.message ?? ""))}</div>`;
+            debugEl.innerHTML = `<div class="text-danger">Error: ${escapeHtml(String(error.message ?? ""))}</div>`;
             console.error("Error fetching graph data:", error);
           });
       }
