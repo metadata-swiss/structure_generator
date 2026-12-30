@@ -33,6 +33,17 @@ A web-based visual editor for creating SHACL shapes compatible with the Swiss I1
 
 4. **Open browser**: Navigate to http://localhost:5002
 
+### Azure Container Apps
+
+When ingress or another reverse proxy changes the host or terminates HTTPS, set
+the Container App environment variable `ALLOWED_ORIGINS` to the public browser
+origin, for example `https://my-app.example.com`. Separate multiple origins
+with commas, and include a non-default port if applicable. Use only trusted
+HTTP(S) origins, without paths. Restart or deploy a new revision after changing
+the variable. This setting does not enable CORS. It trusts each listed origin
+for state-changing requests even when `Sec-Fetch-Site` is `cross-site` or
+`same-site`, and lets same-origin browser requests pass behind the proxy.
+
 ## Usage
 
 ### Graph Elements
