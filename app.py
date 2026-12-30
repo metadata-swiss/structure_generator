@@ -4665,7 +4665,7 @@ def new_project():
     except Exception as e:
         return jsonify({"error": "Failed to create new project"}), 500
 
-@app.route('/new-structure', methods=['GET'])
+@app.route('/new-structure', methods=['POST'])
 def new_structure_page():
     """Create a new structure and redirect to home page"""
     editor = get_user_editor()
