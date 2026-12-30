@@ -440,7 +440,7 @@ function searchI14Y() {
         });
     })
     .catch(error => {
-        Error searching I14Y: ${escapeHtml(String(error.message ?? ''))}</div>`;
+        resultsDiv.innerHTML = `<div class="alert alert-danger">Error searching I14Y: ${escapeHtml(String(error.message ?? ''))}</div>`;
     });
 }
 
