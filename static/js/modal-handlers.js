@@ -1574,7 +1574,7 @@ function searchI14YDatasets(query = null) {
                            '#';
                 
                 html += `
-                    onclick="selectI14YDatasetResult(${index})">
+                    <a href="#" class="list-group-item list-group-item-action" onclick="selectI14YDatasetResult(${index})">
                         <div class="d-flex justify-content-between align-items-center">
                             <h6 class="mb-1">${escapeHtml(String(title ?? ''))}</h6>
                             <span class="badge bg-primary">${escapeHtml(String(type ?? ''))}</span>
