@@ -2885,7 +2885,7 @@
                 // Prepare I14Y concept view link
                 let i14yConceptButtons = "";
                 if (node.i14y_id) {
-                  concepts/${encodeURIComponent(String(node.i14y_id))}/description`;
+                  const conceptViewUrl = `https://www.i14y.admin.ch/de/catalog/concepts/${encodeURIComponent(String(node.i14y_id))}/description`;
                   i14yConceptButtons = `
                                 <div class="mb-3 mt-2">
                                     <p class="small text-success">✓ Linked to I14Y Concept</p>
