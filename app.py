@@ -2882,11 +2882,15 @@ def _block_cross_site_requests():
     sec_fetch_site = request.headers.get('Sec-Fetch-Site')
     if sec_fetch_site and sec_fetch_site not in ('same-origin', 'none'):
         return jsonify({"error": "Cross-site request rejected"}), 403
+    from urllib.parse import urlparse
     origin = request.headers.get('Origin')
     if origin:
-        from urllib.parse import urlparse
         if urlparse(origin).netloc != request.host:
             return jsonify({"error": "Cross-site request rejected"}), 403
+        return None
+    referer = request.headers.get('Referer')
+    if referer and urlparse(referer).netloc != request.host:
+        return jsonify({"error": "Cross-site request rejected"}), 403
     return None
 
 
