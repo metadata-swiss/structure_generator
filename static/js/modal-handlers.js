@@ -801,7 +801,7 @@ function searchForI14YLink(query = null) {
                            '#';
                 
                 html += `
-                    onclick="selectI14YLinkResult(${index})">
+                    <a href="#" class="list-group-item list-group-item-action" onclick="selectI14YLinkResult(${index})">
                         <div class="d-flex justify-content-between align-items-center">
                             <h6 class="mb-1">${escapeHtml(String(title ?? ''))}</h6>
                             <span class="badge bg-primary">${escapeHtml(String(type ?? ''))}</span>
