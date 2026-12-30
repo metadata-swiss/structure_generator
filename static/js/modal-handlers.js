@@ -661,7 +661,7 @@ function submitCreateI14YConcept() {
         if (successBox) {
             successBox.style.display = 'block';
             successBox.innerHTML = conceptUrl
-                <a href="${safeUrl(conceptUrl)}" target="_blank" rel="noopener">${escapeHtml(String(conceptUrl))}</a>
+                ? `<div class="alert alert-success mb-0"><strong>Created concept:</strong> <a href="${safeUrl(conceptUrl)}" target="_blank" rel="noopener">${escapeHtml(String(conceptUrl))}</a></div>`
                 : '<div class="alert alert-success mb-0">Concept created successfully.</div>';
         }
     })
