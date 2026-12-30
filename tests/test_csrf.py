@@ -45,8 +45,18 @@ class CrossSiteRequestTests(unittest.TestCase):
                 response = self.post(Origin='https://evil.example', **{header: 'evil.example'})
                 self.assertEqual(response.status_code, 403)
 
-    def test_cross_site_fetch_is_rejected_even_for_configured_origin(self):
-        response = self.post(Origin='https://public.example', **{'Sec-Fetch-Site': 'cross-site'})
+    def test_configured_origin_passes_sec_fetch_site_check(self):
+        for site in ('cross-site', 'same-site'):
+            with self.subTest(site=site):
+                response = self.post(Origin='https://public.example', **{'Sec-Fetch-Site': site})
+                self.assertEqual(response.status_code, 200)
+
+    def test_unlisted_origin_rejected_by_sec_fetch_site_check(self):
+        response = self.post(Origin='https://evil.example', **{'Sec-Fetch-Site': 'cross-site'})
+        self.assertEqual(response.status_code, 403)
+
+    def test_direct_origin_does_not_bypass_sec_fetch_site_check(self):
+        response = self.post(Origin='http://internal:8080', **{'Sec-Fetch-Site': 'cross-site'})
         self.assertEqual(response.status_code, 403)
 
     def test_origin_takes_precedence_over_referer(self):

@@ -2922,6 +2922,11 @@ def _block_cross_site_requests():
         )
         return jsonify({"error": "Cross-site request rejected"}), 403
 
+    # Browsers always send Origin on cross-site POSTs, so an explicitly
+    # configured origin is authoritative even when Sec-Fetch-Site says cross-site
+    # (e.g. the public hostname differs from the container's Host).
+    if origin and _parse_origin(origin) in _ALLOWED_ORIGINS:
+        return None
     if sec_fetch_site and sec_fetch_site not in ('same-origin', 'none'):
         return _reject('sec-fetch-site')
     if origin or referer:
