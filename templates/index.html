@@ -2309,9 +2309,9 @@
             let i14yLink = "";
             if (node.i14y_id) {
               if (node.type === "concept") {
-                concepts/${encodeURIComponent(String(node.i14y_id))}/description" target="_blank" rel="noopener">View full concept description</a><br>`;
+                i14yLink = `<strong>I14Y:</strong> <a href="https://www.i14y.admin.ch/de/catalog/concepts/${encodeURIComponent(String(node.i14y_id))}/description" target="_blank" rel="noopener">View full concept description</a><br>`;
               } else if (node.type === "dataset") {
-                i14yLink = `<strong>I14Y:</strong> <a href="https://www.i14y.admin.ch/de/catalog/datasets/${encodeURIComponent(String(node.i14y_id))}/description"
+                i14yLink = `<strong>I14Y:</strong> <a href="https://www.i14y.admin.ch/de/catalog/datasets/${encodeURIComponent(String(node.i14y_id))}/description" target="_blank" rel="noopener">View full dataset description</a><br>`;
               }
             }
 
