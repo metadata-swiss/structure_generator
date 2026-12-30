@@ -2888,7 +2888,7 @@
                                 <strong>Type:</strong> ${escapeHtml(String(node.type ?? ""))}<br>
                                 <strong>Title:</strong> ${escapeHtml(String(node.title ?? ""))}<br>
                                 <strong>Description:</strong> ${escapeHtml(String(description ?? ""))}<br>
-                                <small class="text-muted">This ${node.type} is linked to I14Y and cannot be edited locally.</small><br>
+                                <small class="text-muted">This ${escapeHtml(String(node.type ?? ""))} is linked to I14Y and cannot be edited locally.</small><br>
                                 ${i14yConceptButtons}
                                 ${publisher}
                             `;
