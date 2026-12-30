@@ -647,7 +647,7 @@ function submitCreateI14YConcept() {
             setCreateI14YStatus(data.error || 'Failed to create concept.', 'error');
             if (successBox && data.concept_url) {
                 successBox.style.display = 'block';
-                <a href="${safeUrl(data.concept_url)}" target="_blank" rel="noopener">${escapeHtml(String(data.concept_url))}</a>
+                successBox.innerHTML = `<div class="alert alert-warning mb-0"><strong>Concept was created:</strong> <a href="${safeUrl(data.concept_url)}" target="_blank" rel="noopener">${escapeHtml(String(data.concept_url))}</a><br><small>But adding codelist entries failed.</small></div>`;
             }
             return;
         }
