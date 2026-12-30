@@ -19,7 +19,7 @@ from typing import Dict, List, Optional, Any, Tuple
 import csv
 import io
 from pathlib import Path
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 from rdflib import Graph, Literal, Namespace, URIRef, BNode
 from rdflib.namespace import RDF, XSD, SH, OWL, RDFS, DCTERMS
 
@@ -2874,41 +2874,36 @@ app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 
 
-def _normalize_host(value):
-    """Lower-case a host[:port] value and strip default ports."""
-    value = (value or '').strip().lower()
-    for default_port in (':443', ':80'):
-        if value.endswith(default_port):
-            value = value[: -len(default_port)]
-    return value
+def _parse_origin(value, allow_path=False):
+    """Return a normalized HTTP(S) origin, or None for an invalid URL."""
+    try:
+        parsed = urlsplit(value)
+        if (parsed.scheme.lower() not in ('http', 'https') or not parsed.hostname
+                or parsed.username is not None or parsed.password is not None
+                or (not allow_path and (parsed.path not in ('', '/') or parsed.query or parsed.fragment))):
+            return None
+        scheme = parsed.scheme.lower()
+        port = parsed.port
+        return (scheme, parsed.hostname.lower(), port if port is not None else (443 if scheme == 'https' else 80))
+    except ValueError:
+        return None
 
 
-def _configured_allowed_hosts():
-    """Hosts allowed via ALLOWED_ORIGINS (comma-separated origins or hostnames)."""
-    from urllib.parse import urlparse
-    hosts = set()
+def _configured_allowed_origins():
+    """Load explicitly trusted public origins for deployments behind a proxy."""
+    origins = set()
     for entry in os.environ.get('ALLOWED_ORIGINS', '').split(','):
         entry = entry.strip()
         if not entry:
             continue
-        netloc = urlparse(entry).netloc if '://' in entry else entry
-        hosts.add(_normalize_host(netloc))
-    return hosts
+        origin = _parse_origin(entry)
+        if origin is None:
+            raise RuntimeError('ALLOWED_ORIGINS must contain only HTTP(S) origins')
+        origins.add(origin)
+    return origins
 
 
-_ALLOWED_HOSTS = _configured_allowed_hosts()
-
-
-def _request_allowed_hosts():
-    """Hosts this request may legitimately originate from (direct host, proxy-forwarded hosts, configured hosts)."""
-    hosts = {_normalize_host(request.host)}
-    for header in ('X-Forwarded-Host', 'X-Original-Host'):
-        for value in request.headers.get(header, '').split(','):
-            if value.strip():
-                hosts.add(_normalize_host(value))
-    hosts.update(_ALLOWED_HOSTS)
-    hosts.discard('')
-    return hosts
+_ALLOWED_ORIGINS = _configured_allowed_origins()
 
 
 @app.before_request
@@ -2916,29 +2911,24 @@ def _block_cross_site_requests():
     """Reject state-changing requests originating from other sites (CSRF protection)."""
     if request.method in ('GET', 'HEAD', 'OPTIONS'):
         return None
-    from urllib.parse import urlparse
     sec_fetch_site = request.headers.get('Sec-Fetch-Site')
     origin = request.headers.get('Origin')
     referer = request.headers.get('Referer')
-    allowed_hosts = _request_allowed_hosts()
 
     def _reject(reason):
         app.logger.warning(
-            "Cross-site request rejected (%s): method=%s path=%s host=%s allowed=%s origin=%s referer=%s sec-fetch-site=%s",
-            reason, request.method, request.path, request.host, sorted(allowed_hosts), origin, referer, sec_fetch_site,
+            "Cross-site request rejected (%s): method=%s path=%s host=%s sec-fetch-site=%s",
+            reason, request.method, request.path, request.host, sec_fetch_site,
         )
         return jsonify({"error": "Cross-site request rejected"}), 403
 
     if sec_fetch_site and sec_fetch_site not in ('same-origin', 'none'):
         return _reject('sec-fetch-site')
-    if origin and origin != 'null':
-        if _normalize_host(urlparse(origin).netloc) not in allowed_hosts:
-            return _reject('origin mismatch')
-        return None
-    if origin == 'null':
-        return _reject('null origin')
-    if referer and _normalize_host(urlparse(referer).netloc) not in allowed_hosts:
-        return _reject('referer mismatch')
+    if origin or referer:
+        source = _parse_origin(origin or referer, allow_path=not origin)
+        direct_origin = _parse_origin(request.host_url)
+        if source is None or source not in _ALLOWED_ORIGINS | {direct_origin}:
+            return _reject('origin mismatch' if origin else 'referer mismatch')
     return None
 
 
