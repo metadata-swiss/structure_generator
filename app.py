@@ -2874,23 +2874,71 @@ app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
 app.config['SESSION_COOKIE_HTTPONLY'] = True
 
 
+def _normalize_host(value):
+    """Lower-case a host[:port] value and strip default ports."""
+    value = (value or '').strip().lower()
+    for default_port in (':443', ':80'):
+        if value.endswith(default_port):
+            value = value[: -len(default_port)]
+    return value
+
+
+def _configured_allowed_hosts():
+    """Hosts allowed via ALLOWED_ORIGINS (comma-separated origins or hostnames)."""
+    from urllib.parse import urlparse
+    hosts = set()
+    for entry in os.environ.get('ALLOWED_ORIGINS', '').split(','):
+        entry = entry.strip()
+        if not entry:
+            continue
+        netloc = urlparse(entry).netloc if '://' in entry else entry
+        hosts.add(_normalize_host(netloc))
+    return hosts
+
+
+_ALLOWED_HOSTS = _configured_allowed_hosts()
+
+
+def _request_allowed_hosts():
+    """Hosts this request may legitimately originate from (direct host, proxy-forwarded hosts, configured hosts)."""
+    hosts = {_normalize_host(request.host)}
+    for header in ('X-Forwarded-Host', 'X-Original-Host'):
+        for value in request.headers.get(header, '').split(','):
+            if value.strip():
+                hosts.add(_normalize_host(value))
+    hosts.update(_ALLOWED_HOSTS)
+    hosts.discard('')
+    return hosts
+
+
 @app.before_request
 def _block_cross_site_requests():
     """Reject state-changing requests originating from other sites (CSRF protection)."""
     if request.method in ('GET', 'HEAD', 'OPTIONS'):
         return None
-    sec_fetch_site = request.headers.get('Sec-Fetch-Site')
-    if sec_fetch_site and sec_fetch_site not in ('same-origin', 'none'):
-        return jsonify({"error": "Cross-site request rejected"}), 403
     from urllib.parse import urlparse
+    sec_fetch_site = request.headers.get('Sec-Fetch-Site')
     origin = request.headers.get('Origin')
-    if origin:
-        if urlparse(origin).netloc != request.host:
-            return jsonify({"error": "Cross-site request rejected"}), 403
-        return None
     referer = request.headers.get('Referer')
-    if referer and urlparse(referer).netloc != request.host:
+    allowed_hosts = _request_allowed_hosts()
+
+    def _reject(reason):
+        app.logger.warning(
+            "Cross-site request rejected (%s): method=%s path=%s host=%s allowed=%s origin=%s referer=%s sec-fetch-site=%s",
+            reason, request.method, request.path, request.host, sorted(allowed_hosts), origin, referer, sec_fetch_site,
+        )
         return jsonify({"error": "Cross-site request rejected"}), 403
+
+    if sec_fetch_site and sec_fetch_site not in ('same-origin', 'none'):
+        return _reject('sec-fetch-site')
+    if origin and origin != 'null':
+        if _normalize_host(urlparse(origin).netloc) not in allowed_hosts:
+            return _reject('origin mismatch')
+        return None
+    if origin == 'null':
+        return _reject('null origin')
+    if referer and _normalize_host(urlparse(referer).netloc) not in allowed_hosts:
+        return _reject('referer mismatch')
     return None
 
 
